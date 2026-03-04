@@ -1,0 +1,75 @@
+{
+  "background": false,
+  "completed_at": 1772640081,
+  "created_at": 1772640081,
+  "error": null,
+  "frequency_penalty": 0,
+  "id": "resp_c57f5c9a-4411-414d-b532-df20d15bcc2d",
+  "incomplete_details": null,
+  "instructions": null,
+  "max_output_tokens": 8192,
+  "max_tool_calls": null,
+  "metadata": {},
+  "model": "openai/gpt-5-mini",
+  "object": "response",
+  "output": [
+    {
+      "arguments": "{}",
+      "call_id": "call_6grfoZIWZAUP56mZn3jqahWN",
+      "id": "item_42aaff6e-6abb-4f5a-a086-db6c7ce3e77c",
+      "name": "testFunc1",
+      "status": "completed",
+      "type": "function_call"
+    }
+  ],
+  "parallel_tool_calls": true,
+  "presence_penalty": 0,
+  "previous_response_id": null,
+  "prompt_cache_key": null,
+  "reasoning": null,
+  "safety_identifier": null,
+  "service_tier": "default",
+  "status": "completed",
+  "store": true,
+  "temperature": 1,
+  "text": {
+    "format": {
+      "type": "text"
+    }
+  },
+  "tool_choice": "auto",
+  "tools": [
+    {
+      "type": "function",
+      "name": "testFunc1",
+      "description": "A test function that returns a fixed result.",
+      "parameters": {
+        "properties": {},
+        "type": "object"
+      },
+      "strict": null
+    }
+  ],
+  "top_logprobs": 0,
+  "top_p": 1,
+  "truncation": "disabled",
+  "usage": {
+    "cost": {
+      "currency": "USD",
+      "input_cost": 0,
+      "output_cost": 0,
+      "total_cost": 0
+    },
+    "input_tokens": 0,
+    "input_tokens_details": {
+      "cached_tokens": 0
+    },
+    "output_tokens": 0,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 0
+  },
+  "user": null
+}
+

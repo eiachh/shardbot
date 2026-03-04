@@ -1,0 +1,28 @@
+{
+  "model": "openai/gpt-5-mini",
+  "input": [
+    {
+      "role": "user",
+      "content": "Hello who are you answer with 1 word"
+    },
+    {
+      "role": "assistant",
+      "content": "ChatGPT"
+    },
+    {
+      "role": "user",
+      "content": "please use testFunc1 and write down the response from it"
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "name": "testFunc1",
+      "description": "A test function that returns a fixed result.",
+      "parameters": {
+        "properties": {},
+        "type": "object"
+      }
+    }
+  ]
+}

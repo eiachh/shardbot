@@ -7,41 +7,49 @@ import (
 	"github.com/eiachh/shardbot/internal/msglog"
 )
 
-// LoggingClient is a decorator around any Client that persists every
-// sent and received message to individual files via msglog.Logger.
+// LoggingClient is a decorator around any Client that persists the full
+// JSON request and response bodies to individual files via msglog.Logger.
 type LoggingClient struct {
 	inner  Client
 	logger *msglog.Logger
 }
 
-// NewLoggingClient wraps an existing Client with message-level file logging.
+// NewLoggingClient wraps an existing Client with full JSON body logging.
 func NewLoggingClient(inner Client, logger *msglog.Logger) *LoggingClient {
 	return &LoggingClient{inner: inner, logger: logger}
 }
 
-// Chat logs each outbound message, delegates to the inner client, then logs the response.
-func (lc *LoggingClient) Chat(ctx context.Context, messages []Message) (*ChatResponse, error) {
-	lc.logSentMessages(messages)
-
-	resp, err := lc.inner.Chat(ctx, messages)
+// Chat delegates to the inner client and logs the raw JSON request/response.
+// Logging happens regardless of whether the inner call returns an error,
+// ensuring every outbound request and inbound response is persisted.
+func (lc *LoggingClient) Chat(ctx context.Context, input []InputItem) (*ChatResponse, error) {
+	resp, err := lc.inner.Chat(ctx, input)
+	lc.logRaw(resp)
 	if err != nil {
 		return nil, err
 	}
-
-	lc.logReceivedResponse(resp)
 	return resp, nil
 }
 
-// ChatWithModel logs each outbound message, delegates to the inner client, then logs the response.
-func (lc *LoggingClient) ChatWithModel(ctx context.Context, model string, messages []Message) (*ChatResponse, error) {
-	lc.logSentMessages(messages)
-
-	resp, err := lc.inner.ChatWithModel(ctx, model, messages)
+// ChatWithModel delegates to the inner client and logs the raw JSON request/response.
+// Logging happens regardless of whether the inner call returns an error.
+func (lc *LoggingClient) ChatWithModel(ctx context.Context, model string, input []InputItem) (*ChatResponse, error) {
+	resp, err := lc.inner.ChatWithModel(ctx, model, input)
+	lc.logRaw(resp)
 	if err != nil {
 		return nil, err
 	}
+	return resp, nil
+}
 
-	lc.logReceivedResponse(resp)
+// ChatWithTools delegates to the inner client and logs the raw JSON request/response.
+// Logging happens regardless of whether the inner call returns an error.
+func (lc *LoggingClient) ChatWithTools(ctx context.Context, input []InputItem, tools []ToolDef) (*ChatResponse, error) {
+	resp, err := lc.inner.ChatWithTools(ctx, input, tools)
+	lc.logRaw(resp)
+	if err != nil {
+		return nil, err
+	}
 	return resp, nil
 }
 
@@ -50,16 +58,18 @@ func (lc *LoggingClient) Provider() string {
 	return lc.inner.Provider()
 }
 
-func (lc *LoggingClient) logSentMessages(messages []Message) {
-	for _, m := range messages {
-		if err := lc.logger.LogSent(m.Role, m.Content); err != nil {
-			log.Printf("msglog: failed to log sent message: %v", err)
+func (lc *LoggingClient) logRaw(resp *ChatResponse) {
+	if resp == nil {
+		return
+	}
+	if len(resp.RawRequestBody) > 0 {
+		if err := lc.logger.LogSent(resp.RawRequestBody); err != nil {
+			log.Printf("msglog: failed to log sent body: %v", err)
 		}
 	}
-}
-
-func (lc *LoggingClient) logReceivedResponse(resp *ChatResponse) {
-	if err := lc.logger.LogReceived("assistant", resp.Content); err != nil {
-		log.Printf("msglog: failed to log received message: %v", err)
+	if len(resp.RawResponseBody) > 0 {
+		if err := lc.logger.LogReceived(resp.RawResponseBody); err != nil {
+			log.Printf("msglog: failed to log received body: %v", err)
+		}
 	}
 }

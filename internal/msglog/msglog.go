@@ -1,6 +1,8 @@
 package msglog
 
 import (
+	"bytes"
+	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -8,16 +10,15 @@ import (
 	"time"
 )
 
-// Logger writes individual messages to separate files inside a directory.
+// Logger writes raw JSON request/response bodies to separate files.
 // Files are named so that lexicographic order matches chronological order:
 //
-//	{timestamp}_{seq}_{direction}_{role}.txt
+//	{timestamp}_{seq}_{direction}.json
 //
 // For example:
 //
-//	20260304_153012_001_sent_user.txt
-//	20260304_153012_002_sent_system.txt
-//	20260304_153013_003_received_assistant.txt
+//	20260304_153012_001_sent.json
+//	20260304_153013_002_received.json
 type Logger struct {
 	dir string
 	seq atomic.Uint64
@@ -32,24 +33,39 @@ func New(dir string) (*Logger, error) {
 	return &Logger{dir: dir}, nil
 }
 
-// LogSent writes a single outbound (sent-to-AI) message to its own file.
-func (l *Logger) LogSent(role, content string) error {
-	return l.write("sent", role, content)
+// LogSent writes the full outbound JSON request body to its own file.
+func (l *Logger) LogSent(raw []byte) error {
+	return l.write("sent", raw)
 }
 
-// LogReceived writes a single inbound (received-from-AI) message to its own file.
-func (l *Logger) LogReceived(role, content string) error {
-	return l.write("received", role, content)
+// LogReceived writes the full inbound JSON response body to its own file.
+func (l *Logger) LogReceived(raw []byte) error {
+	return l.write("received", raw)
 }
 
-func (l *Logger) write(direction, role, content string) error {
+func (l *Logger) write(direction string, data []byte) error {
 	seq := l.seq.Add(1)
 	ts := time.Now().Format("20060102_150405")
-	name := fmt.Sprintf("%s_%03d_%s_%s.txt", ts, seq, direction, role)
+	name := fmt.Sprintf("%s_%03d_%s.json", ts, seq, direction)
 	path := filepath.Join(l.dir, name)
 
-	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+	// Pretty-print JSON for readability; fall back to raw data on failure.
+	if pretty, err := prettyJSON(data); err == nil {
+		data = pretty
+	}
+
+	if err := os.WriteFile(path, data, 0o644); err != nil {
 		return fmt.Errorf("msglog: write %q: %w", path, err)
 	}
 	return nil
+}
+
+// prettyJSON re-formats compact JSON into indented, human-readable form.
+func prettyJSON(data []byte) ([]byte, error) {
+	var buf bytes.Buffer
+	if err := json.Indent(&buf, data, "", "  "); err != nil {
+		return nil, err
+	}
+	buf.WriteByte('\n')
+	return buf.Bytes(), nil
 }

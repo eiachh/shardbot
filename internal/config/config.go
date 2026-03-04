@@ -29,7 +29,7 @@ func Load() (*Config, error) {
 	cfg := &Config{
 		PerplexityAPIKey:  os.Getenv("PERPLEXITY_API_KEY"),
 		PerplexityBaseURL: getEnvOrDefault("PERPLEXITY_BASE_URL", "https://api.perplexity.ai"),
-		PerplexityModel:   getEnvOrDefault("PERPLEXITY_MODEL", "sonar"),
+		PerplexityModel:   getEnvOrDefault("PERPLEXITY_MODEL", "openai/gpt-5-mini"),
 		AIProvider:        getEnvOrDefault("AI_PROVIDER", "perplexity"),
 		MsgLogDir:         getEnvOrDefault("MSG_LOG_DIR", "msg_logs"),
 	}
