@@ -1,0 +1,25 @@
+{
+  "id": "mock-resp-id",
+  "model": "mock",
+  "output": [
+    {
+      "arguments": "{}",
+      "call_id": "mock-call-001",
+      "id": "mock-fc-id",
+      "name": "testFunc1",
+      "type": "function_call"
+    }
+  ],
+  "status": "completed",
+  "usage": {
+    "cost": {
+      "currency": "USD",
+      "input_cost": 0.0015,
+      "output_cost": 0.001,
+      "total_cost": 0.0025
+    },
+    "input_tokens": 15,
+    "output_tokens": 10,
+    "total_tokens": 25
+  }
+}

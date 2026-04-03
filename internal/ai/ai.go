@@ -82,6 +82,24 @@ func (fc FunctionCall) InputItem() InputItem {
 // Response
 // ---------------------------------------------------------------------------
 
+// Usage holds token usage and cost information for a response.
+type Usage struct {
+	InputTokens  int64   `json:"input_tokens"`
+	OutputTokens int64   `json:"output_tokens"`
+	TotalTokens  int64   `json:"total_tokens"`
+	InputCost    float64 `json:"input_cost"`
+	OutputCost   float64 `json:"output_cost"`
+	TotalCost    float64 `json:"total_cost"`
+	Currency     string  `json:"currency"`
+}
+
+// ErrorInfo holds error details when a response fails.
+type ErrorInfo struct {
+	Code    string `json:"code"`
+	Message string `json:"message"`
+	Type    string `json:"type"`
+}
+
 // ChatResponse holds the result returned to callers.
 type ChatResponse struct {
 	Content string
@@ -90,6 +108,12 @@ type ChatResponse struct {
 	// FunctionCalls is non-empty when the model wants to invoke one or more
 	// functions instead of producing a plain text response.
 	FunctionCalls []FunctionCall
+
+	// Usage contains token and cost information for the request.
+	Usage *Usage
+
+	// Error contains error details if the response failed.
+	Error *ErrorInfo
 
 	// RawRequestBody is the full JSON body that was sent to the AI provider.
 	RawRequestBody []byte

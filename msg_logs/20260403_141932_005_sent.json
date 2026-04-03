@@ -1,0 +1,40 @@
+{
+  "input": [
+    {
+      "role": "user",
+      "content": "Hello who are you answer with 1 word"
+    },
+    {
+      "role": "assistant",
+      "content": "mock-response"
+    },
+    {
+      "role": "user",
+      "content": "please use testFunc1 and write down the response from it"
+    },
+    {
+      "type": "function_call",
+      "id": "mock-fc-id",
+      "call_id": "mock-call-001",
+      "name": "testFunc1",
+      "arguments": "{}"
+    },
+    {
+      "type": "function_call_output",
+      "call_id": "mock-call-001",
+      "output": "ASD"
+    }
+  ],
+  "model": "mock",
+  "tools": [
+    {
+      "type": "function",
+      "name": "testFunc1",
+      "description": "A test function that returns a fixed result.",
+      "parameters": {
+        "properties": {},
+        "type": "object"
+      }
+    }
+  ]
+}

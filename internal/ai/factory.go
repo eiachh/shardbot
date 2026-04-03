@@ -11,7 +11,7 @@ import (
 func NewClient(cfg *config.Config) (Client, error) {
 	switch cfg.AIProvider {
 	case "perplexity":
-		return NewPerplexityClient(cfg.PerplexityAPIKey, cfg.PerplexityBaseURL, cfg.PerplexityModel), nil
+		return NewPerplexityClient(cfg.PerplexityAPIKey, cfg.PerplexityBaseURL, cfg.PerplexityModel, cfg.Instructions), nil
 	case "mock":
 		return NewMockClient(), nil
 	default:

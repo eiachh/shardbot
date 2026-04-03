@@ -16,6 +16,13 @@ type Config struct {
 	// PerplexityModel is the model identifier to use for completions.
 	PerplexityModel string
 
+	// Instructions are system instructions for the model (optional).
+	Instructions string
+
+	// OrchestratorURL is the URL of the Modularis orchestrator (optional).
+	// If set, capabilities will be fetched and registered as tools.
+	OrchestratorURL string
+
 	// AIProvider selects which AI backend to use ("perplexity" or "mock").
 	AIProvider string
 
@@ -30,6 +37,8 @@ func Load() (*Config, error) {
 		PerplexityAPIKey:  os.Getenv("PERPLEXITY_API_KEY"),
 		PerplexityBaseURL: getEnvOrDefault("PERPLEXITY_BASE_URL", "https://api.perplexity.ai"),
 		PerplexityModel:   getEnvOrDefault("PERPLEXITY_MODEL", "openai/gpt-5-mini"),
+		Instructions:      os.Getenv("INSTRUCTIONS"),
+		OrchestratorURL:   os.Getenv("ORCHESTRATOR_URL"),
 		AIProvider:        getEnvOrDefault("AI_PROVIDER", "perplexity"),
 		MsgLogDir:         getEnvOrDefault("MSG_LOG_DIR", "msg_logs"),
 	}

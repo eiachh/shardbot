@@ -49,6 +49,22 @@ func (m *MockClient) doChat(model string, input []InputItem, tools []ToolDef) (*
 
 	// When tools are registered and a user message is pending, simulate a function call.
 	if len(tools) > 0 && last.Role == "user" {
+		// Check if the message contains "echoRespond" - simulate calling that capability
+		if contains(last.Content, "echoRespond") {
+			// Find echoRespond tool
+			for _, tool := range tools {
+				if tool.Name == "asd_echoRespond" || tool.Name == "echoRespond" {
+					fc := FunctionCall{
+						ID:        "mock-fc-echo",
+						CallID:    "mock-call-echo",
+						Name:      tool.Name,
+						Arguments: `{"message":"Hello from shardbot via echoRespond"}`,
+					}
+					return m.funcCallResponse(model, fc, rawRequest)
+				}
+			}
+		}
+		// Default: call the first tool
 		fc := FunctionCall{
 			ID:        "mock-fc-id",
 			CallID:    "mock-call-001",
@@ -60,6 +76,19 @@ func (m *MockClient) doChat(model string, input []InputItem, tools []ToolDef) (*
 
 	// Default: plain text reply.
 	return m.textResponse(model, "mock-response", rawRequest)
+}
+
+func contains(s, substr string) bool {
+	return len(s) > 0 && len(substr) > 0 && (s == substr || len(s) > len(substr) && (s[:len(substr)] == substr || s[len(s)-len(substr):] == substr || containsSubstring(s, substr)))
+}
+
+func containsSubstring(s, substr string) bool {
+	for i := 0; i <= len(s)-len(substr); i++ {
+		if s[i:i+len(substr)] == substr {
+			return true
+		}
+	}
+	return false
 }
 
 func (m *MockClient) textResponse(model, content string, rawRequest []byte) (*ChatResponse, error) {
@@ -76,12 +105,32 @@ func (m *MockClient) textResponse(model, content string, rawRequest []byte) (*Ch
 			}},
 		}},
 		"status": "completed",
+		"usage": map[string]any{
+			"input_tokens":  10,
+			"output_tokens": 5,
+			"total_tokens":  15,
+			"cost": map[string]any{
+				"currency":    "USD",
+				"input_cost":  0.001,
+				"output_cost": 0.0005,
+				"total_cost":  0.0015,
+			},
+		},
 	}
 	rawResponse, _ := json.MarshalIndent(respBody, "", "  ")
 
 	return &ChatResponse{
 		Content:         content,
 		Model:           model,
+		Usage: &Usage{
+			InputTokens:  10,
+			OutputTokens: 5,
+			TotalTokens:  15,
+			InputCost:    0.001,
+			OutputCost:   0.0005,
+			TotalCost:    0.0015,
+			Currency:     "USD",
+		},
 		RawRequestBody:  rawRequest,
 		RawResponseBody: rawResponse,
 	}, nil
@@ -99,12 +148,32 @@ func (m *MockClient) funcCallResponse(model string, fc FunctionCall, rawRequest 
 			"arguments": fc.Arguments,
 		}},
 		"status": "completed",
+		"usage": map[string]any{
+			"input_tokens":  15,
+			"output_tokens": 10,
+			"total_tokens":  25,
+			"cost": map[string]any{
+				"currency":    "USD",
+				"input_cost":  0.0015,
+				"output_cost": 0.001,
+				"total_cost":  0.0025,
+			},
+		},
 	}
 	rawResponse, _ := json.MarshalIndent(respBody, "", "  ")
 
 	return &ChatResponse{
-		Model:           model,
-		FunctionCalls:   []FunctionCall{fc},
+		Model:         model,
+		FunctionCalls: []FunctionCall{fc},
+		Usage: &Usage{
+			InputTokens:  15,
+			OutputTokens: 10,
+			TotalTokens:  25,
+			InputCost:    0.0015,
+			OutputCost:   0.001,
+			TotalCost:    0.0025,
+			Currency:     "USD",
+		},
 		RawRequestBody:  rawRequest,
 		RawResponseBody: rawResponse,
 	}, nil
