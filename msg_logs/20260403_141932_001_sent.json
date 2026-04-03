@@ -1,0 +1,9 @@
+{
+  "input": [
+    {
+      "role": "user",
+      "content": "Hello who are you answer with 1 word"
+    }
+  ],
+  "model": "mock"
+}
